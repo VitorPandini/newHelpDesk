@@ -4,6 +4,7 @@ import br.com.vitorpandini.userserviceapi.entity.User;
 import br.com.vitorpandini.userserviceapi.mapper.UserMapper;
 import br.com.vitorpandini.userserviceapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import models.exceptions.ResourceNotFoundException;
 import models.responses.UserResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,6 @@ public class UserService {
 
     public UserResponse findById(String id){
         //return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        return mapper.fromEntityToResponse(repository.findById(id).orElse(null));
+        return mapper.fromEntityToResponse(repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Object not exists ID: " + id +" TYPE: " + UserResponse.class.getSimpleName())));
     }
 }
