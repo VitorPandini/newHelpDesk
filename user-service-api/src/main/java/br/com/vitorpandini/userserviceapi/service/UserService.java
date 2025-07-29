@@ -1,8 +1,10 @@
 package br.com.vitorpandini.userserviceapi.service;
 
 import br.com.vitorpandini.userserviceapi.entity.User;
+import br.com.vitorpandini.userserviceapi.mapper.UserMapper;
 import br.com.vitorpandini.userserviceapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import models.responses.UserResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,10 +15,12 @@ public class UserService {
 
     private final UserRepository repository;
 
+    private final UserMapper mapper;
 
 
-    public User findById(String id){
+
+    public UserResponse findById(String id){
         //return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        return repository.findById(id).orElse(null);
+        return mapper.fromEntityToResponse(repository.findById(id).orElse(null));
     }
 }
