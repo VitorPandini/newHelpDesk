@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import models.exceptions.ResourceNotFoundException;
 import models.requests.CreateUserRequest;
 import models.responses.UserResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,6 +28,11 @@ public class UserService {
     }
 
     public void save(CreateUserRequest request) {
+        verifyIfEmailExists(request.email(),null);
         repository.save(mapper.fromRequest(request));
+    }
+
+    private void verifyIfEmailExists(final String email,final String id) {
+        repository.findByEmail(email).filter(user -> user.getId().equals(id)).ifPresent(user -> {throw new DataIntegrityViolationException("Email: "+email+" already exists");});
     }
 }

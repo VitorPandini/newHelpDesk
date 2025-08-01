@@ -53,7 +53,7 @@ public interface UserController {
     @ApiResponses(
             value = { @ApiResponse(responseCode = "201",description = "User created"),
 
-                    @ApiResponse(responseCode = "400",description = "Bad request",
+                    @ApiResponse(responseCode = "409",description = "Violation integrity",
                             content = @Content(
                                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                                     schema = @Schema(implementation = StandardError.class))),
