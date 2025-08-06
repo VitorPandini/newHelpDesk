@@ -9,6 +9,7 @@ import models.requests.CreateUserRequest;
 import models.requests.UpdateUserRequest;
 import models.responses.UserResponse;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
@@ -21,6 +22,8 @@ public class UserService {
     private final UserRepository repository;
 
     private final UserMapper mapper;
+
+    private final BCryptPasswordEncoder encoder;
 
 
 
@@ -35,13 +38,15 @@ public class UserService {
 
     public void save(CreateUserRequest request) {
         verifyIfEmailExists(request.email(),null);
-        repository.save(mapper.fromRequest(request));
+
+        repository.save(mapper.fromRequest(request).withPassword(encoder.encode(request.password())));
     }
 
     public UserResponse update(final String id, final UpdateUserRequest request) {
         var entity= find(id);
         verifyIfEmailExists(request.email(),id);
-        return mapper.fromEntityToResponse(repository.save(mapper.update(request,entity)));
+        return mapper.fromEntityToResponse(repository.save(
+                mapper.update(request,entity).withPassword(encoder.encode(request.password() != null ? encoder.encode(request.password()) : entity.getPassword()))));
     }
 
 
