@@ -1,6 +1,5 @@
 package br.com.vitorpandini.userserviceapi.service;
 
-import br.com.vitorpandini.userserviceapi.entity.User;
 import br.com.vitorpandini.userserviceapi.mapper.UserMapper;
 import br.com.vitorpandini.userserviceapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -8,9 +7,10 @@ import models.exceptions.ResourceNotFoundException;
 import models.requests.CreateUserRequest;
 import models.responses.UserResponse;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -34,5 +34,9 @@ public class UserService {
 
     private void verifyIfEmailExists(final String email,final String id) {
         repository.findByEmail(email).filter(user -> user.getId().equals(id)).ifPresent(user -> {throw new DataIntegrityViolationException("Email: "+email+" already exists");});
+    }
+
+    public List<UserResponse> findAll() {
+       return repository.findAll().stream().map(mapper::fromEntityToResponse).toList();
     }
 }
