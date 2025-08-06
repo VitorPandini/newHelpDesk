@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import models.exceptions.StandardError;
 import models.requests.CreateUserRequest;
+import models.requests.UpdateUserRequest;
 import models.responses.UserResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -90,4 +91,31 @@ public interface UserController {
     )
     @GetMapping
     ResponseEntity<List<UserResponse>> findAll();
+
+
+
+    @Operation(summary = "Update user")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(responseCode = "200",description = "User update",content =
+                    @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    array = @ArraySchema(schema = @Schema(implementation = UserResponse.class))
+            )),
+
+                    @ApiResponse(responseCode = "404",description = "User not found",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    schema = @Schema(implementation = StandardError.class))),
+
+
+                    @ApiResponse(responseCode = "500",description = "Internal server error",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    schema = @Schema(implementation = StandardError.class))),
+            }
+
+    )
+    @PutMapping("/{id}")
+    ResponseEntity<UserResponse> update(@PathVariable("id") final String id, @RequestBody UpdateUserRequest request);
 }
