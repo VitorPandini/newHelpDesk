@@ -1,9 +1,11 @@
 package br.com.vitorpandini.userserviceapi.service;
 
+import br.com.vitorpandini.userserviceapi.creator.CreatorUtils;
 import br.com.vitorpandini.userserviceapi.entity.User;
 import br.com.vitorpandini.userserviceapi.mapper.UserMapper;
 import br.com.vitorpandini.userserviceapi.repository.UserRepository;
 import models.exceptions.ResourceNotFoundException;
+import models.requests.CreateUserRequest;
 import models.responses.UserResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -47,7 +49,7 @@ class UserServiceTest {
 
 
         Mockito.verify(repository, Mockito.times(1)).findById(Mockito.anyString());
-        Mockito.verify(mapper, Mockito.times(1)).fromEntityToResponse(Mockito.any(User.class));
+        Mockito.verify(mapper, Mockito.times(1)).fromEntityToResponse(CreatorUtils.generateMock(User.class));
 
     }
 
@@ -68,7 +70,7 @@ class UserServiceTest {
     @Test
     void whenCallFindAllThenReturnsListOfUserResponse(){
         Mockito.when(repository.findAll()).thenReturn(List.of(new User(), new User()));
-        Mockito.when(mapper.fromEntityToResponse(Mockito.any(User.class))).thenReturn(Mockito.mock(UserResponse.class));
+        Mockito.when(mapper.fromEntityToResponse(Mockito.any(User.class))).thenReturn(CreatorUtils.generateMock(UserResponse.class));
 
         final var response = userService.findAll();
 
@@ -79,5 +81,24 @@ class UserServiceTest {
 
         Mockito.verify(repository, Mockito.times(1)).findAll();
         Mockito.verify(mapper, Mockito.times(2)).fromEntityToResponse(Mockito.any(User.class));
+    }
+
+    @Test
+    void whenCallSaveThenReturnUserResponse(){
+        final var request = CreatorUtils.generateMock(CreateUserRequest.class);
+        Mockito.when(mapper.fromRequest(Mockito.any())).thenReturn(new User());
+        Mockito.when(encoder.encode(Mockito.anyString())).thenReturn("encoded");
+        Mockito.when(repository.save(Mockito.any(User.class))).thenReturn(new User());
+        Mockito.when(repository.findByEmail(Mockito.anyString())).thenReturn(Optional.empty());
+
+
+        userService.save(request);
+
+        Mockito.verify(mapper, Mockito.times(1)).fromRequest(request);
+        Mockito.verify(encoder, Mockito.times(1)).encode(Mockito.anyString());
+        Mockito.verify(repository, Mockito.times(1)).save(Mockito.any(User.class));
+        Mockito.verify(repository, Mockito.times(1)).findByEmail(request.email());
+
+
     }
 }
