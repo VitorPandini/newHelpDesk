@@ -3,6 +3,7 @@ package br.com.vitorpandini.userserviceapi.service;
 import br.com.vitorpandini.userserviceapi.entity.User;
 import br.com.vitorpandini.userserviceapi.mapper.UserMapper;
 import br.com.vitorpandini.userserviceapi.repository.UserRepository;
+import models.exceptions.ResourceNotFoundException;
 import models.responses.UserResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -46,5 +47,19 @@ class UserServiceTest {
         Mockito.verify(repository, Mockito.times(1)).findById(Mockito.anyString());
         Mockito.verify(mapper, Mockito.times(1)).fromEntityToResponse(Mockito.any(User.class));
 
+    }
+
+    @Test
+    void whenCallFindByIdWithInvalidIDThrowResourceNotFoundException(){
+        Mockito.when(repository.findById(Mockito.anyString())).thenReturn(Optional.of(Optional.empty()));
+
+        try{
+            userService.findById("1");
+        }catch(Exception e){
+            assertEquals(ResourceNotFoundException.class, e.getClass());
+            //assertEquals("ObjectNotFoundException", e.getMessage());
+        }
+        Mockito.verify(repository, Mockito.times(1)).findById(Mockito.anyString());
+        Mockito.verify(mapper, Mockito.times(0)).fromEntityToResponse(Mockito.any(User.class));
     }
 }
