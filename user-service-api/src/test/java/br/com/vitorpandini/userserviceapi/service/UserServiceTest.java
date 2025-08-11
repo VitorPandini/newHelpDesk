@@ -14,6 +14,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,7 +53,7 @@ class UserServiceTest {
 
     @Test
     void whenCallFindByIdWithInvalidIDThrowResourceNotFoundException(){
-        Mockito.when(repository.findById(Mockito.anyString())).thenReturn(Optional.of(Optional.empty()));
+        Mockito.when(repository.findById(Mockito.anyString())).thenReturn(Optional.empty());
 
         try{
             userService.findById("1");
@@ -61,5 +63,21 @@ class UserServiceTest {
         }
         Mockito.verify(repository, Mockito.times(1)).findById(Mockito.anyString());
         Mockito.verify(mapper, Mockito.times(0)).fromEntityToResponse(Mockito.any(User.class));
+    }
+
+    @Test
+    void whenCallFindAllThenReturnsListOfUserResponse(){
+        Mockito.when(repository.findAll()).thenReturn(List.of(new User(), new User()));
+        Mockito.when(mapper.fromEntityToResponse(Mockito.any(User.class))).thenReturn(Mockito.mock(UserResponse.class));
+
+        final var response = userService.findAll();
+
+        assertNotNull(response);
+        Assertions.assertEquals(2, response.size());
+        assertEquals(UserResponse.class, response.get(0).getClass());
+
+
+        Mockito.verify(repository, Mockito.times(1)).findAll();
+        Mockito.verify(mapper, Mockito.times(2)).fromEntityToResponse(Mockito.any(User.class));
     }
 }
