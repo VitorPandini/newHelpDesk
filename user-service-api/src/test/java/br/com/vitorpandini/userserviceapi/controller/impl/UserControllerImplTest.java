@@ -3,13 +3,19 @@ package br.com.vitorpandini.userserviceapi.controller.impl;
 import br.com.vitorpandini.userserviceapi.creator.CreatorUtils;
 import br.com.vitorpandini.userserviceapi.entity.User;
 import br.com.vitorpandini.userserviceapi.repository.UserRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import models.requests.CreateUserRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.List;
@@ -73,6 +79,30 @@ class UserControllerImplTest {
                 .andExpect(jsonPath("$.timestamp").isNotEmpty())
                 .andExpect(jsonPath("$[0].profile").isArray());
 
+
+        repository.deleteAll(List.of(userSave, userSave2));
+    }
+
+    @Test
+    void testSaveUserWithSuccess() throws Exception {
+        final var validEmail= "rogeirinho@gmail.com";
+        final var request= CreatorUtils.generateMock(CreateUserRequest.class).withEmail(validEmail);
+
+        mock.perform(MockMvcRequestBuilders.post("api/users").contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(request)))
+                .andExpect(status().isCreated());
+
+
+        repository.deleteByEmail(validEmail);
+    }
+
+
+    private String toJson(final Object object) throws JsonProcessingException {
+        try{
+            return new ObjectMapper().writeValueAsString(object);
+        }catch (JsonProcessingException e){
+            throw new RuntimeException(e);
+        }
     }
 
 }
