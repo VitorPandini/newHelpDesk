@@ -96,6 +96,23 @@ class UserControllerImplTest {
         repository.deleteByEmail(validEmail);
     }
 
+    @Test
+    void testSaveUserWithConflict() throws Exception {
+        final var validEmail= "rogeirinho@gmail.com";
+        final var request= CreatorUtils.generateMock(CreateUserRequest.class).withEmail(validEmail);
+        final var entity= CreatorUtils.generateMock(User.class).withEmail(validEmail);
+        repository.save(entity);
+
+        mock.perform(MockMvcRequestBuilders.post("api/users").contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("User already exists"))
+                .andExpect(jsonPath("$.status").value(HttpStatus.CONFLICT.value()));
+
+
+        repository.deleteById(entity.getId());
+    }
+
 
     private String toJson(final Object object) throws JsonProcessingException {
         try{
