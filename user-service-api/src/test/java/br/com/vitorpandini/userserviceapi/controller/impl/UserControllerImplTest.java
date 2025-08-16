@@ -12,6 +12,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.HttpClientErrorException;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -55,6 +57,22 @@ class UserControllerImplTest {
                 .andExpect(jsonPath("$.message").value("User not found"))
                 .andExpect(jsonPath("$.status").value(HttpStatus.NOT_FOUND.value()))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+
+    @Test
+    void testFindAllWithSuccess() throws Exception {
+        final var userSave =repository.save(CreatorUtils.generateMock(User.class));
+        final var userSave2 =repository.save(CreatorUtils.generateMock(User.class));
+
+        repository.saveAll(List.of(userSave, userSave2));
+
+        mock.perform(get("api/users")).andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(List.of(userSave, userSave2)))
+                .andExpect(jsonPath("$.status").value(HttpStatus.OK.value()))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty())
+                .andExpect(jsonPath("$[0].profile").isArray());
+
     }
 
 }
